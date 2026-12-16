@@ -17,7 +17,7 @@
 --serif:"Fraunces",Georgia,serif;--sans:"Outfit",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
+html{scroll-padding-top:116px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
 img,svg{max-width:100%}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.05;margin:0 0 .4em}
@@ -43,7 +43,7 @@ nav a{text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:500
 nav a:hover{background:#ffffff22}
 .cartbtn{position:relative;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#fff;color:var(--rose);font-weight:600;display:flex;align-items:center;gap:8px}
 .cartbtn b{background:var(--sun);color:#2b0d1b;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px;padding:0 6px}
-@media(max-width:860px){nav{display:none}}
+@media(max-width:860px){header .wrap{flex-wrap:wrap;gap:0 12px;padding-block:8px 0}nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-8px}nav::-webkit-scrollbar{display:none}nav a{flex:none;font-size:15px}}
 
 /* hero */
 .hero{background:var(--rose);color:#fff;padding-top:clamp(24px,4vw,56px)}
@@ -57,7 +57,7 @@ nav a:hover{background:#ffffff22}
 .stage svg{position:relative;width:100%;height:100%}
 .tag{position:absolute;background:#fff;color:var(--rose);font-weight:600;border-radius:14px;padding:8px 14px;font-size:15px;box-shadow:0 8px 24px #5a0a2c40}
 .tag small{display:block;color:#6d3b51;font-weight:400;font-size:13px}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{max-width:440px;margin-inline:auto}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{max-width:400px;margin-inline:auto}.hero p{font-size:17px}.hero .acts{margin:18px 0}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px}.facts b{font-size:19px}}
 
 /* season strip */
 .season{background:var(--leaf);color:#fff}
@@ -138,9 +138,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 
 /* cart drawer */
 .scrim{position:fixed;inset:0;background:#2b0d1b80;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:41;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:41;transform:translateX(100%);transition:transform .25s,visibility 0s .25s;visibility:hidden;display:flex;flex-direction:column}
 body.cart-open .scrim{opacity:1;pointer-events:auto}
-body.cart-open .drawer{transform:none}
+body.cart-open .drawer{transform:none;visibility:visible;transition:transform .25s}
 .dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--rose);color:#fff}
 .dhead h2{font-size:28px;margin:0}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:22px}
@@ -158,6 +158,7 @@ body.cart-open .drawer{transform:none}
 form label{display:block;font-weight:500;margin:12px 0 6px;font-size:15px}
 .done{background:var(--rose2);border-radius:16px;padding:14px;margin-top:12px}
 .done pre{white-space:pre-wrap;font:14px/1.45 var(--sans);margin:8px 0;max-height:180px;overflow:auto}
+.err{color:light-dark(#b0123f,#ff8fab);font-size:14px;margin:6px 0 0}
 .toast{visibility:hidden;opacity:0;position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:#2b0d1b;color:#fff;padding:12px 20px;border-radius:999px;z-index:50;transition:transform .25s;font-weight:500}
 .toast.on{transform:translate(-50%,0);visibility:visible;opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -327,10 +328,11 @@ form label{display:block;font-weight:500;margin:12px 0 6px;font-size:15px}
   <form id="checkout" novalidate>
    <label for="cName">Tu nombre</label><input type="text" id="cName" autocomplete="name" required>
    <label for="cTo">¿Para quién es?</label><input type="text" id="cTo">
-   <label for="cAddr">Dirección de entrega</label><input type="text" id="cAddr" autocomplete="street-address" required>
    <label for="cZone">Zona</label><select id="cZone"></select>
+   <div id="addrBox"><label for="cAddr">Dirección de entrega</label><input type="text" id="cAddr" autocomplete="street-address" required></div>
    <label for="cDate">Fecha de entrega</label><input type="date" id="cDate" required>
-   <label for="cTel">Teléfono de contacto</label><input type="tel" id="cTel" autocomplete="tel" required>
+   <label for="cTel">Teléfono de contacto (10 dígitos)</label><input type="tel" id="cTel" autocomplete="tel" inputmode="tel" required>
+   <p class="err" id="cErr" role="alert"></p>
   </form>
   <div id="done"></div>
  </div>
@@ -410,7 +412,7 @@ const PRODS=[
  {id:'jardin',n:'Jardín mixto',d:'Rosas, tulipanes, girasoles y margaritas.',p:980,o:'Cumpleaños',f:[['rosa','#e53970'],['girasol','#ffb321'],['tulipan','#ff8a3d'],['margarita','#ffffff']],w:'kraft'},
  {id:'unica',n:'Rosa en caja',d:'3 rosas premium en caja de regalo.',p:290,o:'Amor',f:[['rosa','#c8102e']],w:'caja',c:3},
 ];
-const FLOWERS=[{k:'rosa',n:'Rosas',p:55},{k:'tulipan',n:'Tulipanes',p:60},{k:'girasol',n:'Girasoles',p:70},{k:'margarita',n:'Margaritas',p:25},{k:'lirio',n:'Lirios',p:80}];
+const FLOWERS=[{k:'rosa',n:'Rosas',p:55,c:[0,1,2,3,4]},{k:'tulipan',n:'Tulipanes',p:60,c:[0,1,2,3,4,5]},{k:'girasol',n:'Girasoles',p:70,c:[3,4]},{k:'margarita',n:'Margaritas',p:25,c:[2,3,1]},{k:'lirio',n:'Lirios',p:80,c:[2,1,4,3]}];
 const COLORS=[{n:'Rojo',c:'#c8102e'},{n:'Rosa',c:'#f06292'},{n:'Blanco',c:'#fbfbf7'},{n:'Amarillo',c:'#ffc21e'},{n:'Naranja',c:'#ff8a3d'},{n:'Lila',c:'#a77bd6'}];
 const WRAPS=[{k:'kraft',n:'Kraft',p:0},{k:'coreano',n:'Papel coreano',p:80},{k:'caja',n:'Caja de regalo',p:150}];
 const ZONES=[{n:'Centro',p:60},{n:'Norte',p:90},{n:'Sur',p:90},{n:'Oriente',p:110},{n:'Poniente',p:110},{n:'Recoger en tienda',p:0}];
@@ -438,10 +440,16 @@ function build(){
  const c=COLORS[+document.querySelector('[name=bc]:checked').value];
  const w=WRAPS.find(x=>x.k===document.querySelector('[name=bw]:checked').value);
  const q=+$('bQty').value;
- const col=f.k==='girasol'&&c.n==='Rojo'?'#b8401c':c.c;
+ const col=c.c;
  return {f,c,w,q,col,price:f.p*q+w.p,msg:$('bMsg').value.trim()};
 }
+function syncColors(){
+ const f=FLOWERS.find(x=>x.k===document.querySelector('[name=bf]:checked').value);
+ document.querySelectorAll('[name=bc]').forEach(i=>{const ok=f.c.includes(+i.value);i.disabled=!ok;i.closest('.opt').hidden=!ok});
+ if(document.querySelector('[name=bc]:checked').disabled)$('bc-'+f.c[0]).checked=true;
+}
 function drawBuilder(){
+ syncColors();
  const b=build();
  $('bQtyLbl').textContent=b.q+' tallos';
  $('bArt').innerHTML=bouquet([[b.f.k,b.col],[b.f.k,shade(b.col,b.col==='#fbfbf7'?-.04:.15)]],b.w.k,Math.max(3,Math.min(13,Math.round(2+b.q/3))));
@@ -469,25 +477,34 @@ function drawCart(){
 }
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const it=cart[+b.dataset.dq];it.q+=+b.dataset.d;if(it.q<1)cart.splice(+b.dataset.dq,1);save();drawCart()});
 $('cZone').innerHTML=ZONES.map((z,i)=>`<option value="${i}">${z.n} · ${z.p?money(z.p):'sin costo'}</option>`).join('');
-$('cZone').addEventListener('change',drawCart);
-const pad=n=>String(n).padStart(2,'0');const now=new Date();
+const pickup=()=>ZONES[+$('cZone').value].p===0;
+$('cZone').addEventListener('change',()=>{$('addrBox').hidden=pickup();drawCart()});
+const pad=n=>String(n).padStart(2,'0');
+/* hora de la tienda (Ciudad de México), sin importar dónde esté quien visita */
+const shopNow=()=>{const o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>o[x.type]=+x.value);return new Date(o.year,o.month-1,o.day,o.hour,o.minute)};
+const now=shopNow();
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-$('cDate').min=iso(now);if(!$('cDate').value)$('cDate').value=iso(now.getHours()>=14?new Date(now.getFullYear(),now.getMonth(),now.getDate()+1):now);
+const firstDay=()=>{const n=shopNow();return iso(n.getHours()>=14?new Date(n.getFullYear(),n.getMonth(),n.getDate()+1):n)};
+$('cDate').min=firstDay();if(!$('cDate').value)$('cDate').value=firstDay();
 const open=v=>{document.body.classList.toggle('cart-open',v);$('drawer').setAttribute('aria-hidden',!v);if(v)$('closeCart').focus()};
 $('openCart').onclick=()=>open(true);$('closeCart').onclick=()=>open(false);$('scrim').onclick=()=>open(false);
 addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 $('confirm').addEventListener('click',()=>{
- const need=['cName','cAddr','cDate','cTel'].filter(id=>!$(id).value.trim());
- need.forEach(id=>$(id).style.borderColor='#d32b66');
- if(need.length){$(need[0]).focus();toast('Completa los datos de entrega');return}
+ const req=['cName',...(pickup()?[]:['cAddr']),'cDate','cTel'];
+ const bad={};req.filter(id=>!$(id).value.trim()).forEach(id=>bad[id]='Completa los datos marcados.');
+ if(!bad.cTel&&$('cTel').value.replace(/\D/g,'').replace(/^52/,'').length!==10)bad.cTel='El teléfono debe tener 10 dígitos.';
+ if(!bad.cDate&&$('cDate').value<firstDay())bad.cDate=firstDay()===iso(shopNow())?'Elige hoy o una fecha posterior.':'Después de las 2:00 p. m. la entrega más próxima es mañana.';
+ req.forEach(id=>$(id).style.borderColor=bad[id]?'#d32b66':'');
+ const ids=Object.keys(bad);$('cErr').textContent=[...new Set(Object.values(bad))].join(' ');
+ if(ids.length){$(ids[0]).focus();$('done').innerHTML='';return}
  const t=totals();
- const txt=`Pedido para Florería Amapola\n${cart.map(i=>`• ${i.q} × ${i.n}${i.note?' ('+i.note+')':''} — ${money(i.p*i.q)}`).join('\n')}\nEnvío (${t.z.n}): ${money(t.ship)}\nTotal: ${money(t.tot)}\n\nDe: ${$('cName').value}\nPara: ${$('cTo').value||'—'}\nDirección: ${$('cAddr').value}\nFecha: ${$('cDate').value}\nTeléfono: ${$('cTel').value}`;
+ const txt=`Pedido para Florería Amapola\n${cart.map(i=>`• ${i.q} × ${i.n}${i.note?' ('+i.note+')':''} — ${money(i.p*i.q)}`).join('\n')}\nEnvío (${t.z.n}): ${money(t.ship)}\nTotal: ${money(t.tot)}\n\nDe: ${$('cName').value}\nPara: ${$('cTo').value||'—'}\n${pickup()?'Recoge en tienda':'Dirección: '+$('cAddr').value}\nFecha: ${$('cDate').value}\nTeléfono: ${$('cTel').value}`;
  $('done').innerHTML=`<div class="done"><b>Tu pedido está listo para enviar</b><pre></pre><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/525555555555?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a><button class="btn ghost" id="copy">Copiar</button></div><p class="small" style="margin:8px 0 0">Confirmamos disponibilidad y forma de pago por WhatsApp o al 55 5555 5555.</p></div>`;
  $('done').querySelector('pre').textContent=txt;
  $('done').scrollIntoView({block:'nearest'});
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Pedido copiado')}catch(e){toast('No se pudo copiar; selecciona el texto')}};
 });
-['cName','cAddr','cDate','cTel'].forEach(id=>$(id).addEventListener('input',()=>$(id).style.borderColor=''));
+['cName','cAddr','cDate','cTel'].forEach(id=>$(id).addEventListener('input',()=>{$(id).style.borderColor='';$('cErr').textContent=''}));
 
 /* ---------- zonas y horario ---------- */
 const maxZ=Math.max(...ZONES.map(z=>z.p));
