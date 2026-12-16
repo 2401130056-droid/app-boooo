@@ -75,3 +75,14 @@ Puedes abrir un issue con el comportamiento esperado, los pasos para reproducir 
 Proyecto académico Boomerang, desarrollado por Israel Martínez y su equipo. La interfaz utiliza recursos de Tabler Icons, Google Fonts, Leaflet y OpenStreetMap. Los nombres y logotipos de comercios mostrados en la demostración pertenecen a sus respectivos titulares y no implican afiliación.
 
 La licencia de distribución del código está pendiente de definición por el equipo. Este repositorio todavía no declara una licencia de código abierto.
+
+## Página de florería (`floreria/`)
+
+Sitio de una sola página para una florería de ejemplo, «Florería Amapola», en `floreria/index.html`. Funciona sin dependencias: abre <http://127.0.0.1:8000/floreria/> con el servidor local anterior.
+
+- Catálogo con filtros por ocasión y nochebuenas de temporada.
+- Armador de ramos (flor, color, cantidad, envoltura y mensaje) con vista previa ilustrada y precio en vivo.
+- Carrito guardado en el navegador, costo de envío por zona y resumen del pedido para enviar por WhatsApp o copiar.
+- Horario con indicador de «abierto ahora», sección de entregas y datos de contacto.
+
+El nombre, los precios, las zonas, la dirección, el teléfono (55 5555 5555) y el correo son de ejemplo: cámbialos en `floreria/index.html` (arreglos `PRODS`, `FLOWERS`, `ZONES` y `HOURS`, y el número en el enlace de WhatsApp) antes de publicar.
